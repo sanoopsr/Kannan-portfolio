@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Counter</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f4f4f9;
+    }
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    #count {
+      font-size: 3rem;
+      margin: 1rem 0;
+      font-weight: bold;
+      color: #333;
+    }
+    button {
+      padding: 0.6rem 1.2rem;
+      margin: 0 0.3rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.85; }
+    .btn-dec { background-color: #e74c3c; color: white; }
+    .btn-reset { background-color: #95a5a6; color: white; }
+    .btn-inc { background-color: #2ecc71; color: white; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Counter App</h2>
+    <div id="count">0</div>
+    <div>
+      <button class="btn-dec" id="decrementBtn">-</button>
+      <button class="btn-reset" id="resetBtn">Reset</button>
+      <button class="btn-inc" id="incrementBtn">+</button>
+    </div>
+  </div>
+
+  <script>
+    let count = 0;
+
+    // Select elements from the DOM
+    const countDisplay = document.getElementById('count');
+    const incrementBtn = document.getElementById('incrementBtn');
+    const decrementBtn = document.getElementById('decrementBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Function to update the screen
+    function updateDisplay() {
+      countDisplay.textContent = count;
+    }
+
+    // Event listeners for button clicks
+    incrementBtn.addEventListener('click', () => {
+      count++;
+      updateDisplay();
+    });
+
+    decrementBtn.addEventListener('click', () => {
+      count--;
+      updateDisplay();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      count = 0;
+      updateDisplay();
+    });
+  </script>
+
+</body>
+</html>
