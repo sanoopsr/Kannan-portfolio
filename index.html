@@ -259,28 +259,37 @@
                     </div>
                 </div>
 
-                <form class="contact-form" id="contactForm">
+                <!-- Formspree Integrated Contact Form -->
+                <form class="contact-form" id="contactForm" action="https://formspree.io/f/myeebrnd" method="POST">
                     <h3>Send a Message</h3>
                     <div class="form-group">
-                        <input type="text" id="senderName" placeholder="Your Name" required>
+                        <input type="text" id="senderName" name="name" placeholder="Your Name" required>
                     </div>
                     <div class="form-group">
-                        <input type="email" id="senderEmail" placeholder="Your Email" required>
+                        <input type="email" id="senderEmail" name="email" placeholder="Your Email" required>
                     </div>
                     <div class="form-group">
-                        <textarea id="senderMessage" rows="4" placeholder="Write your message here..." required></textarea>
+                        <textarea id="senderMessage" name="message" rows="4" placeholder="Write your message here..." required></textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+                    <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Send Message</button>
                     <p id="formStatus" class="form-status"></p>
                 </form>
             </div>
         </div>
     </section>
 
+    <!-- Last Mail Bar -->
+    <div class="last-mail-bar">
+        <div class="container last-mail-flex">
+            <span><strong>Last Mail:</strong> <span id="lastMailText">No emails sent yet.</span></span>
+            <span id="lastMailTime" class="last-mail-time"></span>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <p>&copy; <span id="currentYear"></span> Kannan.h personal</p>
+            <p>&copy; <span id="currentYear"></span> Kannan H. High School Social Science Teacher.</p>
         </div>
     </footer>
 
@@ -306,20 +315,70 @@
             });
         });
 
-        // Contact Form Submission Feedback
+        // Last Mail Display (from localStorage)
+        const lastMailText = document.getElementById('lastMailText');
+        const lastMailTime = document.getElementById('lastMailTime');
+
+        function loadLastMail() {
+            const saved = JSON.parse(localStorage.getItem('kannanLastMail'));
+            if (saved) {
+                lastMailText.textContent = `${saved.name} (${saved.email}) — "${saved.message}"`;
+                lastMailTime.textContent = saved.time;
+            }
+        }
+        loadLastMail();
+
+        // Contact Form Submission via Formspree AJAX
         const contactForm = document.getElementById('contactForm');
         const formStatus = document.getElementById('formStatus');
+        const submitBtn = document.getElementById('submitBtn');
 
-        contactForm.addEventListener('submit', (e) => {
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const name = document.getElementById('senderName').value.trim();
-            formStatus.style.color = '#10b981';
-            formStatus.textContent = `Thank you, ${name}! Your message has been received.`;
-            contactForm.reset();
 
-            setTimeout(() => {
-                formStatus.textContent = '';
-            }, 5000);
+            const name = document.getElementById('senderName').value.trim();
+            const email = document.getElementById('senderEmail').value.trim();
+            const message = document.getElementById('senderMessage').value.trim();
+            const formData = new FormData(contactForm);
+
+            submitBtn.disabled = true;
+            formStatus.style.color = '#5046e5';
+            formStatus.textContent = 'Sending...';
+
+            try {
+                const response = await fetch(contactForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (response.ok) {
+                    const now = new Date().toLocaleString();
+                    localStorage.setItem('kannanLastMail', JSON.stringify({
+                        name,
+                        email,
+                        message,
+                        time: now
+                    }));
+                    loadLastMail();
+
+                    formStatus.style.color = '#10b981';
+                    formStatus.textContent = `Thank you, ${name}! Your message has been sent.`;
+                    contactForm.reset();
+
+                    setTimeout(() => {
+                        formStatus.textContent = '';
+                    }, 5000);
+                } else {
+                    formStatus.style.color = '#ef4444';
+                    formStatus.textContent = 'Could not send message. Please try again.';
+                }
+            } catch (error) {
+                formStatus.style.color = '#ef4444';
+                formStatus.textContent = 'Network error. Please check your connection.';
+            } finally {
+                submitBtn.disabled = false;
+            }
         });
     </script>
 </body>
